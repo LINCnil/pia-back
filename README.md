@@ -1,4 +1,5 @@
 # Le logiciel PIA / The PIA Software
+
 <img src="https://raw.githubusercontent.com/LINCnil/pia/master/src/assets/images/pia-auth-logo.png" align="left" hspace="10" vspace="6"> Le logiciel PIA est un outil distribué librement par la [CNIL](https://www.cnil.fr/fr/outil-pia-telechargez-et-installez-le-logiciel-de-la-cnil) afin de faciliter la réalisation d’analyses d’impact sur la protection des données prévues par le RGPD.
 PIA-BACK est développé avec le framework RubyOnRails mettant à disposition une API RESTful à destination des outils PIA et PIA-APP.
 
@@ -12,27 +13,33 @@ PIA-BACK is developped with RubyOnRails providing a RESTful API for the PIA and 
 [![Rails Style Guide](https://img.shields.io/badge/code_style-community-brightgreen.svg)](https://rails.rubystyle.guide)
 
 ## Wiki for a production environment
+
 **You can follow [the wiki](https://github.com/LINCnil/pia-back/wiki) for a full production installation of the `pia` (frontend) and `pia-back` (backend) applications on an Ubuntu server.**
 
 ## Requirements
+
 - [pia (front-end) application](https://github.com/LINCnil/pia)
-- [Ruby](http://www.ruby-lang.org) 3.4.x
-- [Rails](http://rubyonrails.org) 8.0.x
+- [Ruby](http://www.ruby-lang.org) 4.0.x
+- [Rails](http://rubyonrails.org) 8.1.x
 - [PostgreSQL](https://www.postgresql.org) 13+
 
 ## System requirements
+
 - CPU : i5
 - Ram: 4Go
 - Disk Space : 20Go
 - OS : preferably Linux but other OS works as well
 
 # Ruby installation
+
 See the [Install Ruby](https://github.com/LINCnil/pia-back/wiki/Install-ruby) page in the Wiki.
 
 ## PostgreSQL installation
+
 See the [Install PostgreSQL](https://github.com/LINCnil/pia-back/wiki/Install-PostgreSQL) page in the Wiki.
 
 ## Run the application in a development environment
+
 - `bin/rails s` your server will be accessible with the URL `localhost:3000`
 
 - You can specify the option `-b` to bind to a public IP address or domain name and `-p` to use a different port.
