@@ -5,7 +5,7 @@ class PiaPolicy < ApplicationPolicy
 
   def show?
     # return true if user is admin or user owner.user_pias .find_by(pia_id: record.id)
-    (user.present? && user.is_functional_admin?) || record.user_pias.find_by(user_id: user.id).present? || record.is_example
+    user.present? && (user.is_functional_admin? || record.user_pias.find_by(user_id: user.id).present? || record.is_example == 1)
   end
 
   def example?
@@ -41,7 +41,9 @@ class PiaPolicy < ApplicationPolicy
     end
 
     def resolve
-      if user.present? && user.is_functional_admin?
+      if user.blank?
+        scope.none
+      elsif user.is_functional_admin?
         scope.all
       else
         scope.joins(:user_pias).merge(UserPia.where(user_id: user.id))

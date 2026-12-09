@@ -31,4 +31,11 @@ class RevisionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response 204
   end
+
+  test 'rejects a revision without an export' do
+    post pia_revisions_url(@pia), params: { revision: {} }, headers: { 'Authorization' => "Bearer #{doorkeeper_token}" }, as: :json
+
+    assert_response :unprocessable_entity
+    assert response.parsed_body.key?('export')
+  end
 end

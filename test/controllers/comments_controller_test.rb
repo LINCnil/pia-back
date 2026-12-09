@@ -36,4 +36,25 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response 204
   end
+
+  test 'filters comments by reference' do
+    other = FactoryBot.create(:comment, pia: @pia, reference_to: 'other')
+    get pia_comments_url(@pia), params: { reference_to: @comment.reference_to },
+                                headers: { 'Authorization' => "Bearer #{doorkeeper_token}" }
+
+    assert_response :success
+    assert_includes response.parsed_body.map { |comment| comment['id'] }, @comment.id
+    assert_not_includes response.parsed_body.map { |comment| comment['id'] }, other.id
+  end
+
+  test 'rejects comments without a reference' do
+    headers = { 'Authorization' => "Bearer #{doorkeeper_token}" }
+    post pia_comments_url(@pia), params: { comment: { reference_to: '' } }, headers: headers, as: :json
+    assert_response :unprocessable_entity
+    assert response.parsed_body.key?('reference_to')
+
+    patch pia_comment_url(@pia, @comment), params: { comment: { reference_to: '' } }, headers: headers, as: :json
+    assert_response :unprocessable_entity
+    assert_not_empty @comment.reload.reference_to
+  end
 end

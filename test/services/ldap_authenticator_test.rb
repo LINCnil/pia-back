@@ -313,6 +313,12 @@ class LdapAuthenticatorTest < ActiveSupport::TestCase
     assert_match 'simple_tls or start_tls', error.message
   end
 
+  test 'rejects encryption settings of an unsupported type' do
+    error = assert_raises(LdapAuthenticator::Error) { authenticate(config: @config.merge(encryption: 123)) }
+
+    assert_equal 'Invalid LDAP encryption configuration', error.message
+  end
+
   test 'rejects missing credentials before connecting' do
     [[nil, 'secret'], ['', 'secret'], ["alice\0", 'secret'], ['alice', nil],
      ['alice', ''], ['alice', '   '], [{}, 'secret'], ['alice', {}]].each do |login, password|

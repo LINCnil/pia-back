@@ -24,7 +24,7 @@ Rails.application.routes.draw do
     resources :revisions, except: :update
     resources :attachments do
       collection do
-        get '/signed', to: 'attachments#signed'
+        get '/signed', to: 'attachments#show_signed'
       end
     end
     collection do
