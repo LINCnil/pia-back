@@ -38,5 +38,6 @@ class PiaPolicyTest < ActiveSupport::TestCase
     assert_not policy.example?
     assert_not policy.create?
     assert_not PiaPolicy.new(nil, create(:pia, is_example: 1)).show?
+    assert_empty PiaPolicy::Scope.new(nil, Pia).resolve
   end
 end

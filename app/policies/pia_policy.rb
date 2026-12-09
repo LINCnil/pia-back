@@ -41,7 +41,9 @@ class PiaPolicy < ApplicationPolicy
     end
 
     def resolve
-      if user.present? && user.is_functional_admin?
+      if user.blank?
+        scope.none
+      elsif user.is_functional_admin?
         scope.all
       else
         scope.joins(:user_pias).merge(UserPia.where(user_id: user.id))
