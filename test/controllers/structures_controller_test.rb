@@ -39,4 +39,38 @@ class StructuresControllerTest < ActionDispatch::IntegrationTest
 
     assert_response 204
   end
+
+  test 'accepts a sorting column and parses updated structure data' do
+    headers = { 'Authorization' => "Bearer #{doorkeeper_token}" }
+    get structures_url, params: { sort: { column: 'name', direction: 'invalid' } }, headers: headers
+    assert_response :success
+
+    patch structure_url(@structure), params: { structure: { data: '{"sections":[1]}' } }, headers: headers, as: :json
+    assert_response :success
+    assert_equal({ 'sections' => [1] }, @structure.reload.data)
+  end
+
+  test 'returns validation errors when structure saves are aborted' do
+    headers = { 'Authorization' => "Bearer #{doorkeeper_token}" }
+    callback = -> { errors.add(:base, 'Save rejected'); throw :abort }
+    Structure.set_callback(:save, :before, callback)
+
+    post structures_url, params: { structure: { name: 'Rejected', sector_name: 'Sector', data: '{}' } }, headers: headers, as: :json
+    assert_response :unprocessable_entity
+    assert_includes response.parsed_body['base'], 'Save rejected'
+
+    patch structure_url(@structure), params: { structure: { name: 'Rejected' } }, headers: headers, as: :json
+    assert_response :unprocessable_entity
+    assert_includes response.parsed_body['base'], 'Save rejected'
+    assert_not_equal 'Rejected', @structure.reload.name
+  ensure
+    Structure.skip_callback(:save, :before, callback)
+  end
+
+  test 'permits only data in import parameters' do
+    controller = StructuresController.new
+    controller.params = ActionController::Parameters.new(import: { data: 'payload', unexpected: 'ignored' })
+
+    assert_equal({ 'data' => 'payload' }, controller.send(:import_params).to_h)
+  end
 end

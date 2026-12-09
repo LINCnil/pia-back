@@ -22,8 +22,9 @@ class KnowledgeBasesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'should show KnowledgeBase' do
-    get knowledge_bases_url(@knowledge_base), headers: { 'Authorization' => "Bearer #{doorkeeper_token}" }, as: :json
+    get knowledge_base_url(@knowledge_base), headers: { 'Authorization' => "Bearer #{doorkeeper_token}" }, as: :json
     assert_response :success
+    assert_equal @knowledge_base.id, response.parsed_body['id']
   end
 
   test 'should update KnowledgeBase' do
@@ -39,5 +40,27 @@ class KnowledgeBasesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response 204
+  end
+
+  test 'rejects invalid knowledge bases on create and update' do
+    headers = { 'Authorization' => "Bearer #{doorkeeper_token}" }
+    post knowledge_bases_url, params: { knowledge_base: { name: '' } }, headers: headers, as: :json
+    assert_response :unprocessable_entity
+    assert response.parsed_body.key?('name')
+
+    patch knowledge_base_url(@knowledge_base), params: { knowledge_base: { name: '' } }, headers: headers, as: :json
+    assert_response :unprocessable_entity
+    assert_not_empty @knowledge_base.reload.name
+  end
+
+  test 'reports a stale knowledge base update' do
+    headers = { 'Authorization' => "Bearer #{doorkeeper_token}" }
+    old_version = @knowledge_base.lock_version
+    @knowledge_base.update!(name: 'Current')
+
+    patch knowledge_base_url(@knowledge_base), params: { knowledge_base: { name: 'Stale', lock_version: old_version } }, headers: headers, as: :json
+
+    assert_response :conflict
+    assert_equal 'Current', response.parsed_body.dig('errors', 'record', 'name')
   end
 end
